@@ -132,6 +132,8 @@ private func clean(_ text: String) -> String { SpokenText.clean(text, .japanese)
         for word in ["Stop", "Wait.", "Hold on a second", "Look at this first", "Wait, fix this one"] {
             #expect(en.isInterruption(word, whileSaying: "The tests passed."))
         }
+        // The app's own "stopwatch", misheard.
+        #expect(!en.isInterruption("dont watch I", whileSaying: "Just say the word if you'd like the stopwatch mode."))
         #expect(!en.isInterruption("the tests all passed", whileSaying: "Good news. The tests all passed, and it's fast."))
         #expect(en.isInterruption("is it the same on the other one", whileSaying: "The other tests are the same, and it is on one page."))
         #expect(en.isStopOnly("Stop talking, please.") && !en.isStopOnly("Stop the server") && !en.isInterruption("Stopwatch", whileSaying: "x"))
@@ -152,5 +154,20 @@ private func clean(_ text: String) -> String { SpokenText.clean(text, .japanese)
         var c = SentenceChunker(.chinese)
         #expect(c.feed("我已经检查过所有的文件了，没有问题。接下来", isComplete: false) == ["我已经检查过所有的文件了，", "没有问题。"])
         #expect(SpokenText.clean("See https://example.com/x\n```\na\n```", .english) == "See a link\nThe code is on the screen.")
+    }
+}
+
+@Suite struct WordingTests {
+    @Test func keepsTheWholeSentenceWhenOnlyItsBeginningIsFinal() {
+        #expect(!Wording.isWhole("How.", before: "How does it work"))
+        #expect(Wording.best(final: "How.", before: "How does it work") == "How does it work")
+        #expect(Wording.best(final: "", before: "待って") == "待って")
+        #expect(Wording.best(final: "you.", before: "Thank you") == "Thank you")
+    }
+    @Test func prefersTheFinalWording() {
+        #expect(Wording.isWhole("How does it work?", before: "How does it work"))
+        #expect(Wording.best(final: "How does it work?", before: "How does it work") == "How does it work?")
+        #expect(Wording.best(final: "Count to 10.", before: "count to ten") == "Count to 10.")
+        #expect(Wording.best(final: ",.., tell me more.", before: "tell me") == "tell me more.")
     }
 }

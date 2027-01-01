@@ -18,7 +18,7 @@ It sends what you say to an Orca chat, reads the reply aloud, and goes back to l
 
 - **Hands-free conversation** — It notices when you have finished talking, sends the message, and listens again after reading the reply.
 - **Quick replies** — It starts reading finished sentences while the agent is still writing, and says something short while you wait.
-- **Interruptions** — Start talking and it stops reading. Listening noises such as "yeah" or "okay" do not stop it. Say "stop" to silence it.
+- **Interruptions** — Start talking and it stops reading. Listening noises such as "yeah" or "okay" do not stop it, and neither do two or three words, which are often the app's own voice misheard: start with "wait" or "stop" to be sure. Say just "stop" to silence it.
 - **Replies made for listening** — It skips symbols and URLs, and tells you that code or a table is on the screen instead of reading it out.
 - **Three languages** — Both the conversation and the window can be in Japanese, English or Chinese. Each language remembers its own voice.
 - **Shows your audio devices** — See which microphone is in use, and whether sound comes out of headphones or a loudspeaker.

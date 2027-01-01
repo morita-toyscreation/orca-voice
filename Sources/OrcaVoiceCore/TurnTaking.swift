@@ -109,7 +109,8 @@ private struct Words: Sendable {
         filler: "((um|umm|uh|uhm|er|erm|hmm|hm|mm|ah|oh|well|like|so)( |$))+",
         stop: "stop|wait|hold on|hang on|be quiet|shut up|never mind|pause",
         stopTail: " (it|talking|please|now|there|a|one|second|sec|minute|moment)",
-        interruptionLength: 2)
+        // Two or three odd words are more often the app's own voice, misheard, than a person.
+        interruptionLength: 4)
 
     private static let chinese = Words(
         hanging: [

@@ -1,4 +1,5 @@
 import AVFoundation
+import OrcaVoiceCore
 import Speech
 
 /// Live speech recognition on this Mac. Nothing that is said leaves the computer from here.
@@ -8,6 +9,8 @@ final class Listener {
     private(set) var heard = ""
     private var settled = ""
     private var lastTextChange = Date.distantPast
+    /// Sound up to here belongs to an utterance that has already been taken.
+    private var taken = CMTime.zero
     private var analyzer: SpeechAnalyzer?
     private var results: Task<Void, Never>?
     private var feed: Feed?
@@ -32,7 +35,7 @@ final class Listener {
         results = Task { [weak self] in
             do {
                 for try await result in transcriber.results {
-                    self?.receive(String(result.text.characters), isFinal: result.isFinal)
+                    self?.receive(String(result.text.characters), until: result.range.end, isFinal: result.isFinal)
                 }
             } catch {}
         }
@@ -56,12 +59,15 @@ final class Listener {
 
     /// Ends the utterance and returns it with the recognizer's final wording.
     func take() async -> String {
+        let before = heard, end = feed?.fed ?? .zero
         try? await analyzer?.finalize(through: nil)
-        try? await Task.sleep(for: .milliseconds(60))
-        defer { heard = ""; settled = "" }
-        // After an interruption the recognizer can leave stray marks at the front.
-        let words = heard.drop { $0.isWhitespace || $0.isPunctuation }
-        return String(words).trimmingCharacters(in: .whitespacesAndNewlines)
+        // The final wording comes in one piece or several; sending the first alone would cut the sentence short.
+        let limit = Date().addingTimeInterval(0.5)
+        repeat {
+            try? await Task.sleep(for: .milliseconds(30))
+        } while !Wording.isWhole(settled, before: before) && Date() < limit && !Task.isCancelled
+        defer { heard = ""; settled = ""; taken = end }
+        return Wording.best(final: settled, before: before)
     }
 
     func stop() async {
@@ -69,10 +75,11 @@ final class Listener {
         await analyzer?.cancelAndFinishNow()
         results?.cancel()
         analyzer = nil; feed = nil; results = nil
-        heard = ""; settled = ""
+        heard = ""; settled = ""; taken = .zero
     }
 
-    private func receive(_ text: String, isFinal: Bool) {
+    private func receive(_ text: String, until end: CMTime, isFinal: Bool) {
+        guard end > taken else { return }
         let before = heard
         if isFinal { settled += text }
         heard = isFinal ? settled : settled + text
@@ -88,6 +95,7 @@ private final class Feed: @unchecked Sendable {
     private var converter: AVAudioConverter?
     private var noise: Float = 0.003
     private var voiceAt = Date.distantPast
+    private var frames: AVAudioFramePosition = 0
 
     init(format: AVAudioFormat, continuation: AsyncStream<AnalyzerInput>.Continuation) {
         self.format = format
@@ -95,6 +103,9 @@ private final class Feed: @unchecked Sendable {
     }
 
     var lastVoice: Date { lock.withLock { voiceAt } }
+
+    /// How much sound the recognizer has been given.
+    var fed: CMTime { lock.withLock { CMTime(value: frames, timescale: CMTimeScale(format.sampleRate)) } }
 
     func append(_ buffer: AVAudioPCMBuffer) {
         lock.withLock {
@@ -106,6 +117,7 @@ private final class Feed: @unchecked Sendable {
             }
             guard let converter, let ready = try? buffer.converted(with: converter, endOfStream: false),
                   ready.frameLength > 0 else { return }
+            frames += AVAudioFramePosition(ready.frameLength)
             continuation.yield(AnalyzerInput(buffer: ready))
         }
     }

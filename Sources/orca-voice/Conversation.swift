@@ -42,6 +42,8 @@ final class Conversation {
     @ObservationIgnored private var turnIsOpen = false
     /// Set when the person cuts an answer short: it is still followed to its end, but not spoken.
     @ObservationIgnored private var isHushed = false
+    /// The words being heard began while the app was speaking, so they may be its own voice.
+    @ObservationIgnored private var mayBeOwnVoice = false
 
     init(orca: OrcaClient = OrcaClient()) { self.orca = orca }
 
@@ -121,6 +123,7 @@ final class Conversation {
         await listener?.stop()
         speaker = nil; audio = nil; listener = nil
         turnIsOpen = false
+        mayBeOwnVoice = false
         heard = ""
         notice = nil
         phase = .off
@@ -130,6 +133,7 @@ final class Conversation {
         guard let listener, let speaker else { return }
         let text = listener.heard
         heard = text
+        if text.isEmpty { mayBeOwnVoice = false }
 
         if speaker.isAudible {
             phase = .speaking
@@ -137,7 +141,11 @@ final class Conversation {
                 onEvent?("interrupted by \(text)")
                 speaker.stop()
                 isHushed = true
-            } else if !text.isEmpty, listener.quietFor > 1.2 {
+                mayBeOwnVoice = false
+                return
+            }
+            mayBeOwnVoice = !text.isEmpty
+            if !text.isEmpty, listener.quietFor > 1.2 {
                 _ = await listener.take()
             }
             return
@@ -147,8 +155,10 @@ final class Conversation {
         guard !text.isEmpty else { return }
         phase = .listening
         guard listener.quietFor >= turns.silenceNeeded(after: text) else { return }
+        let wasOwnVoice = mayBeOwnVoice
         let said = await listener.take()
         guard !Task.isCancelled, !turns.isFillerOnly(said) else { return }
+        if wasOwnVoice, !turns.isInterruption(said, whileSaying: speaker.recentText) { return }
         let justSpoke = Date().timeIntervalSince(speaker.lastSpokeAt) < 3
         if justSpoke, turns.isEcho(said, of: speaker.recentText) { return }
         if turnIsOpen, turns.isBackchannel(said) { return }
