@@ -28,7 +28,7 @@ enum Voices {
     }
 }
 
-/// A VOICEVOX engine on this Mac: the app or its Docker image.
+/// The VOICEVOX app, which answers on this Mac while it is open.
 struct VoicevoxVoice: Voice {
     static let base = URL(string: ProcessInfo.processInfo.environment["VOICEVOX_URL"] ?? "http://127.0.0.1:50021")!
     var style: Int

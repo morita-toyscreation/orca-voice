@@ -51,21 +51,13 @@ orca agent list
 
 ### 3. VOICEVOX（おすすめ）
 
-**アプリ版（おすすめ）**: [公式サイト](https://voicevox.hiroshiba.jp/)から Mac 版を入れて、起動しておきます。
-
-**Docker 版**: アプリを入れたくない場合だけ使います。どちらか片方だけを動かしてください。
-
-```sh
-docker run -d --name voicevox --restart unless-stopped -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-latest
-```
+[公式サイト](https://voicevox.hiroshiba.jp/)から Mac 版のアプリを入れて、起動しておきます。Orca Voice を使う間は、開いたままにしてください。
 
 次のコマンドで版の名前が出れば動いています。
 
 ```sh
 curl http://127.0.0.1:50021/version
 ```
-
-試した Mac（CPU を2個割り当てた Docker）では、アプリ版の方が約3倍速く声を作れました。Docker 版が遅いときは、Docker Desktop の Settings → Resources で CPU を増やしてください。
 
 ### 4. Orca Voice
 
@@ -104,7 +96,7 @@ scripts/build-app.sh --install
 | 症状 | 確かめること |
 |---|---|
 | チャットが出てこない | Orca が起動しているか。チャット画面で開いているか。新しいチャットは、Orca でひとこと送ると一覧に出る。右の更新ボタンを押す |
-| VOICEVOX の声が出てこない | 手順 3 の `curl` で返事があるか |
+| VOICEVOX の声が出てこない | VOICEVOX のアプリが開いているか。開いてから、右の更新ボタンを押す |
 | 声が聞き取られない | システム設定 → プライバシーとセキュリティ → マイク。アプリを作り直した後は、許可をもう一度求められることがある |
 | 「準備できませんでした」と出る | ほかの通話アプリを閉じる。イヤホンをつなぎ直す |
 | 自分の声で止まってしまう | 音量を下げるか、イヤホンを使う |
