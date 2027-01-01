@@ -9,6 +9,11 @@
 A Mac app for **talking out loud** with the AI agent chats you have open in [Orca](https://github.com/stablyai/orca).
 It sends what you say to an Orca chat, reads the reply aloud, and goes back to listening. It works in Japanese, English and Mandarin Chinese.
 
+[<img src="docs/demo.en.png" width="720" alt="Play the demo video. Orca's chat is on the left, Orca Voice on the right">](docs/demo.en.mp4)
+
+▶ Click the picture to open the demo video (39 seconds, with sound). [Japanese version](docs/demo.ja.mp4).
+<sub>Waiting times are shortened. In the Japanese version the app was not captured by the recording, so its lines were made again with the same voice and text. Voice: VOICEVOX:春日部つむぎ</sub>
+
 <img src="docs/screenshot.en.png" width="420" alt="The Orca Voice window: conversation status, what was said and the reply, microphone and output, and the chat, language and voice menus">
 
 > [!NOTE]

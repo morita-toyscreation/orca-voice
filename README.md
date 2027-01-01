@@ -9,6 +9,11 @@
 [Orca](https://github.com/stablyai/orca) で開いている AI エージェントのチャットと、**声で会話する** Mac アプリです。
 話しかけると Orca のチャットに送り、返事を読み上げ、また聞き始めます。日本語・英語・中国語（普通話）に対応しています。
 
+[<img src="docs/demo.ja.png" width="720" alt="デモ動画を再生する。左が Orca のチャット、右が Orca Voice">](docs/demo.ja.mp4)
+
+▶ 画像を押すと、デモ動画が開きます（38秒・音声あり）。[英語版はこちら](docs/demo.en.mp4)。
+<sub>待ち時間は短くしています。アプリの声は録音に入らなかったため、同じ声と文で入れ直しました。音声: VOICEVOX:春日部つむぎ</sub>
+
 <img src="docs/screenshot.png" width="420" alt="Orca Voice の画面。会話の状態、話した内容と返事、マイクと出力、チャット・言語・声の選択が並んでいる">
 
 > [!NOTE]
