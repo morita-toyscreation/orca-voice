@@ -6,11 +6,21 @@ public enum Language: String, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
+    /// In the language of the window.
     public var name: String {
         switch self {
+        case .japanese: Display.text("日本語", "Japanese", "日语")
+        case .english: Display.text("英語", "English", "英语")
+        case .chinese: Display.text("中国語（普通話）", "Chinese (Mandarin)", "中文（普通话）")
+        }
+    }
+
+    /// In the language itself.
+    public var ownName: String {
+        switch self {
         case .japanese: "日本語"
-        case .english: "英語（English）"
-        case .chinese: "中国語（普通话）"
+        case .english: "English"
+        case .chinese: "简体中文"
         }
     }
 

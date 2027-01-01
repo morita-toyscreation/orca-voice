@@ -12,6 +12,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleExecutable</key><string>orca-voice</string>
   <key>CFBundleIdentifier</key><string>io.github.orca-voice</string>
   <key>CFBundleName</key><string>Orca Voice</string>
@@ -20,12 +21,16 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>26.0</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSMicrophoneUsageDescription</key><string>話した内容を Orca のチャットに送るために、マイクを使います。</string>
-  <key>NSSpeechRecognitionUsageDescription</key><string>話した内容を、この Mac の中で文字にします。</string>
+  <key>NSMicrophoneUsageDescription</key><string>Orca Voice uses the microphone to send what you say to your chat in Orca.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>Orca Voice turns what you say into text on this Mac.</string>
   <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict>
 </plist>
 PLIST
+for LANGUAGE in en ja zh-Hans; do
+  mkdir -p "$APP/Contents/Resources/$LANGUAGE.lproj"
+  cp "Resources/$LANGUAGE.strings" "$APP/Contents/Resources/$LANGUAGE.lproj/InfoPlist.strings"
+done
 codesign --force --sign - "$APP"
 echo "Built: $APP"
 if [ "$1" = "--install" ]; then

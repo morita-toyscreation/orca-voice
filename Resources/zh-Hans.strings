@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "Orca Voice 使用麦克风，将你说的话发送到 Orca 的聊天。";
+"NSSpeechRecognitionUsageDescription" = "Orca Voice 会在这台 Mac 上将你说的话转换成文字。";

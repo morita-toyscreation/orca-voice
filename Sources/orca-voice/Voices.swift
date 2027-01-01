@@ -90,7 +90,11 @@ struct SystemVoice: Voice {
             .filter { $0.language == language.localeID && !$0.voiceTraits.contains(.isNoveltyVoice) }
             .sorted { (rank($1), $0.name) < (rank($0), $1.name) }
             .map { voice in
-                let quality = switch voice.quality { case .premium: "（プレミアム）"; case .enhanced: "（拡張）"; default: "" }
+                let quality = switch voice.quality { 
+                case .premium: Display.text("（プレミアム）", " (Premium)", "（高级）")
+                case .enhanced: Display.text("（拡張）", " (Enhanced)", "（优化音质）")
+                default: ""
+                }
                 return VoiceOption(id: "system:\(voice.identifier)", name: "Mac:\(voice.name)\(quality)")
             }
     }

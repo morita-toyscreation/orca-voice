@@ -83,10 +83,14 @@ public struct OrcaClient: Sendable {
 
     static func decode<T: Decodable>(_ data: Data) throws -> T {
         guard let envelope = try? JSONDecoder().decode(Envelope<T>.self, from: data) else {
-            throw OrcaError(message: "Orca から読み取れる返事がありませんでした。Orca が起動しているか確認してください。")
+            throw OrcaError(message: Display.text(
+                "Orca から読み取れる返事がありませんでした。Orca が起動しているか確認してください。",
+                "Orca gave no readable answer. Check that Orca is running.",
+                "Orca 没有返回可读取的回复。请确认 Orca 正在运行。"))
         }
         guard envelope.ok, let result = envelope.result else {
-            throw OrcaError(message: envelope.error?.message ?? "Orca がこの操作を受け付けませんでした。")
+            throw OrcaError(message: envelope.error?.message ?? Display.text(
+                "Orca がこの操作を受け付けませんでした。", "Orca did not accept this action.", "Orca 没有接受这个操作。"))
         }
         return result
     }

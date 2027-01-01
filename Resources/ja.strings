@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "話した内容を Orca のチャットに送るために、マイクを使います。";
+"NSSpeechRecognitionUsageDescription" = "話した内容を、この Mac の中で文字にします。";

@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "Orca Voice uses the microphone to send what you say to your chat in Orca.";
+"NSSpeechRecognitionUsageDescription" = "Orca Voice turns what you say into text on this Mac.";

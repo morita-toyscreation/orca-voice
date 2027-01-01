@@ -17,7 +17,8 @@ struct AppView: View {
     @State private var devices = AudioDevices()
     @State private var voice = ""
     @AppStorage("chat") private var chat = ""
-    @AppStorage("language") private var language = Language.japanese
+    @AppStorage("language") private var language = Display.language
+    @AppStorage(Display.key) private var display = Display.language
 
     private var isOn: Bool { conversation.phase != .off }
 
@@ -25,9 +26,9 @@ struct AppView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 Circle().fill(color).frame(width: 14, height: 14)
-                Text(conversation.phase.rawValue).font(.headline)
+                Text(conversation.phase.name).font(.headline)
                 Spacer()
-                Button(isOn ? "終了" : "会話を始める") {
+                Button(isOn ? Display.text("終了", "End", "结束") : Display.text("会話を始める", "Start talking", "开始对话")) {
                     Task {
                         if isOn { await conversation.stop() } else { await conversation.start(session: chat, language: language, voice: voice) }
                     }
@@ -38,8 +39,8 @@ struct AppView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                line("あなた", conversation.heard.isEmpty ? conversation.lastSaid : conversation.heard)
-                line("返事", SpokenText.clean(conversation.reply, language))
+                line(Display.text("あなた", "You", "你"), conversation.heard.isEmpty ? conversation.lastSaid : conversation.heard)
+                line(Display.text("返事", "Reply", "回复"), SpokenText.clean(conversation.reply, language))
             }
             .frame(maxWidth: .infinity, minHeight: 130, alignment: .topLeading)
 
@@ -55,23 +56,32 @@ struct AppView: View {
             deviceRows
             Divider()
             HStack {
-                Picker("チャット", selection: Binding(get: { chat }, set: { chat = $0; showInOrca() })) {
-                    if chats.isEmpty { Text("Orca でチャットを開いてください").tag("") }
+                Picker(Display.text("チャット", "Chat", "聊天"), selection: Binding(get: { chat }, set: { chat = $0; showInOrca() })) {
+                    if chats.isEmpty { Text(Display.text("Orca でチャットを開いてください", "Open a chat in Orca", "请在 Orca 中打开聊天")).tag("") }
                     ForEach(chats) { Text($0.label).tag($0.id) }
                 }
-                Button("更新", systemImage: "arrow.clockwise") { Task { await refresh() } }.labelStyle(.iconOnly)
+                Button(Display.text("更新", "Refresh", "刷新"), systemImage: "arrow.clockwise") { Task { await refresh() } }.labelStyle(.iconOnly)
             }
             .disabled(isOn)
-            Picker("言語", selection: $language) { ForEach(Language.allCases) { Text($0.name).tag($0) } }.disabled(isOn)
-            Picker("声", selection: Binding(get: { voice }, set: { voice = $0; UserDefaults.standard.set($0, forKey: voiceKey) })) {
+            Picker(Display.text("会話の言語", "Spoken language", "对话语言"), selection: $language) { ForEach(Language.allCases) { Text($0.name).tag($0) } }.disabled(isOn)
+            Picker(Display.text("声", "Voice", "声音"), selection: Binding(get: { voice }, set: { voice = $0; UserDefaults.standard.set($0, forKey: voiceKey) })) {
                 ForEach(voices) { Text($0.name).tag($0.id) }
             }
             .disabled(isOn)
+
+            Divider()
+            Picker(selection: $display) {
+                ForEach(Language.allCases) { Text($0.ownName).tag($0) }
+            } label: {
+                Label(Display.text("表示言語", "Display language", "显示语言"), systemImage: "globe")
+            }
+            .controlSize(.small)
         }
         .padding(18)
         .frame(width: 420)
         .task { await refresh() }
         .onChange(of: language) { Task { await refreshVoices() } }
+        .onChange(of: display) { Task { await refresh() } }
     }
 
     private var color: Color {
@@ -88,17 +98,20 @@ struct AppView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 6) {
-                    device("マイク", devices.input, symbol: "mic.slash")
-                    device("出力", devices.output, symbol: "speaker.slash")
+                    device(Display.text("マイク", "Microphone", "麦克风"), devices.input, symbol: "mic.slash")
+                    device(Display.text("出力", "Output", "输出"), devices.output, symbol: "speaker.slash")
                 }
                 Spacer()
-                Button("変更…") {
+                Button(Display.text("変更…", "Change…", "更改…")) {
                     NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Sound-Settings.extension")!)
                 }
                 .controlSize(.small)
             }
             if devices.output?.isLoudspeaker == true {
-                Text("スピーカーから音が出ます。自分の声で止まるときは、イヤホンを使ってください。")
+                Text(Display.text(
+                    "スピーカーから音が出ます。自分の声で止まるときは、イヤホンを使ってください。",
+                    "Sound comes out of a loudspeaker. If the app stops at its own voice, use headphones.",
+                    "声音从扬声器输出。如果被自己的声音打断，请使用耳机。"))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -107,7 +120,7 @@ struct AppView: View {
     private func device(_ role: String, _ device: AudioDevices.Device?, symbol: String) -> some View {
         HStack(spacing: 6) {
             Image(systemName: device?.symbol ?? symbol).frame(width: 18).accessibilityHidden(true)
-            Text("\(role):\(device?.name ?? "見つかりません")").lineLimit(1)
+            Text(role + Display.text("：", ": ", "：") + (device?.name ?? Display.text("見つかりません", "Not found", "未找到"))).lineLimit(1)
             if let kind = device?.kind, !kind.isEmpty { Text(kind).foregroundStyle(.secondary).lineLimit(1) }
         }
         .font(.callout)
@@ -141,7 +154,9 @@ struct AppView: View {
                 NSRunningApplication.runningApplications(withBundleIdentifier: "com.stablyai.orca").first?.activate()
                 listProblem = nil
             } catch {
-                listProblem = "Orca でチャットの場所を開けませんでした: \(error.localizedDescription)"
+                listProblem = Display.text(
+                    "Orca でチャットの場所を開けませんでした: ", "Could not open the chat's workspace in Orca: ", "无法在 Orca 中打开该聊天所在的工作区："
+                ) + error.localizedDescription
             }
         }
     }

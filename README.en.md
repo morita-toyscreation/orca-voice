@@ -9,7 +9,7 @@
 A Mac app for **talking out loud** with the AI agent chats you have open in [Orca](https://github.com/stablyai/orca).
 It sends what you say to an Orca chat, reads the reply aloud, and goes back to listening. It works in Japanese, English and Mandarin Chinese.
 
-<img src="docs/screenshot.png" width="420" alt="The Orca Voice window: conversation status, what was said and the reply, microphone and output, and the chat, language and voice menus">
+<img src="docs/screenshot.en.png" width="420" alt="The Orca Voice window: conversation status, what was said and the reply, microphone and output, and the chat, language and voice menus">
 
 > [!NOTE]
 > This is an unofficial prototype, not affiliated with Stably AI, the makers of Orca. Orca itself is not modified.
@@ -20,7 +20,7 @@ It sends what you say to an Orca chat, reads the reply aloud, and goes back to l
 - **Quick replies** — It starts reading finished sentences while the agent is still writing, and says something short while you wait.
 - **Interruptions** — Start talking and it stops reading. Listening noises such as "yeah" or "okay" do not stop it. Say "stop" to silence it.
 - **Replies made for listening** — It skips symbols and URLs, and tells you that code or a table is on the screen instead of reading it out.
-- **Three languages** — Choose Japanese, English or Chinese in the window. Each language remembers its own voice.
+- **Three languages** — Both the conversation and the window can be in Japanese, English or Chinese. Each language remembers its own voice.
 - **Shows your audio devices** — See which microphone is in use, and whether sound comes out of headphones or a loudspeaker.
 - **Linked with Orca** — Choosing a chat also opens that chat's workspace in Orca.
 - **Any agent** — It is built to work with any agent that runs in Orca's chat view. Conversations have been tested with OpenCode.
@@ -76,20 +76,11 @@ This puts "Orca Voice" in `/Applications`. macOS asks for microphone access the 
 
 ## Usage
 
-The app's window is in Japanese only. These are the labels you need:
+1. Open Orca Voice and choose a **Chat**, a **Spoken language** and a **Voice**.
+2. Press **Start talking** and speak.
+3. Press **End** when you are done.
 
-| Label | Meaning |
-|---|---|
-| 会話を始める / 終了 | Start the conversation / End it |
-| チャット | Chat |
-| 言語 | Language — choose 英語（English） |
-| 声 | Voice |
-| マイク / 出力 | Microphone / Sound output |
-| 変更… | Open the Mac's sound settings |
-
-1. Open Orca Voice and choose a chat (チャット), a language (言語) and a voice (声).
-2. Press 会話を始める and start talking.
-3. Press 終了 when you are done.
+The window follows your Mac's language at first. You can change it with **Display language** at the bottom, separately from the language you speak.
 
 Your first message carries a short instruction asking the agent to answer briefly in spoken language. You will see it in the Orca chat too.
 
@@ -112,7 +103,7 @@ For more natural voices, add a high-quality one in the Mac's System Settings, un
 | A chat is missing | Is Orca running, and is the agent open in the chat view? A new chat appears in the list after you send it a first message in Orca. Press the refresh button on the right |
 | The VOICEVOX voices are missing | Is the language set to Japanese and the VOICEVOX app open? Open it, then press the refresh button |
 | It does not hear you | System Settings → Privacy & Security → Microphone. You may need to allow access again after rebuilding the app |
-| It says 準備できませんでした (could not get the audio ready) | Close other calling apps, or reconnect your headphones |
+| It says "Could not get the microphone and the output ready" | Close other calling apps, or reconnect your headphones |
 | It stops at the sound of its own voice | Turn the volume down or use headphones |
 
 ## Development

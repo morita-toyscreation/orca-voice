@@ -1,4 +1,5 @@
 import AVFoundation
+import OrcaVoiceCore
 
 /// One audio engine for both directions, so macOS can subtract the app's own voice from the
 /// microphone. That is what makes it possible to interrupt without headphones.
@@ -145,5 +146,7 @@ extension AVAudioPCMBuffer {
 
 enum AudioError: LocalizedError {
     case format
-    var errorDescription: String? { "音声の形式を変換できませんでした。" }
+    var errorDescription: String? { 
+        Display.text("音声の形式を変換できませんでした。", "Could not convert the audio format.", "无法转换音频格式。")
+    }
 }

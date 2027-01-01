@@ -5,7 +5,19 @@ import OrcaVoiceCore
 /// Listens, sends, follows the reply and speaks it, until it is told to stop.
 @MainActor @Observable
 final class Conversation {
-    enum Phase: String { case off = "停止中", starting = "準備中", listening = "聞いています", thinking = "考えています", speaking = "話しています" }
+    enum Phase {
+        case off, starting, listening, thinking, speaking
+
+        var name: String {
+            switch self {
+            case .off: Display.text("停止中", "Off", "已停止")
+            case .starting: Display.text("準備中", "Getting ready", "准备中")
+            case .listening: Display.text("聞いています", "Listening", "正在聆听")
+            case .thinking: Display.text("考えています", "Thinking", "正在思考")
+            case .speaking: Display.text("話しています", "Speaking", "正在说话")
+            }
+        }
+    }
 
     private(set) var phase = Phase.off
     private(set) var heard = ""
@@ -44,26 +56,38 @@ final class Conversation {
         turns = TurnTaking(language)
         do {
             if !simulated, await !AVCaptureDevice.requestAccess(for: .audio) {
-                throw OrcaError(message: "マイクが許可されていません。システム設定の「プライバシーとセキュリティ」→「マイク」で Orca Voice をオンにしてください。")
+                throw OrcaError(message: Display.text(
+                    "マイクが許可されていません。システム設定の「プライバシーとセキュリティ」→「マイク」で Orca Voice をオンにしてください。",
+                    "Microphone access is off. Turn on Orca Voice in System Settings → Privacy & Security → Microphone.",
+                    "没有麦克风权限。请在系统设置的“隐私与安全性”→“麦克风”中打开 Orca Voice。"))
             }
             let audio = AudioIO(), listener = Listener()
             self.audio = audio
             self.listener = listener
             try await listener.start(locale: Locale(identifier: language.localeID)) { [weak self] in
-                self?.notice = "\(language.name)の聞き取りに使うデータを、macOS が取り込んでいます。初回だけ時間がかかります。"
+                self?.notice = Display.text(
+                    "\(language.name)の聞き取りに使うデータを、macOS が取り込んでいます。初回だけ時間がかかります。",
+                    "macOS is downloading the speech recognition data for \(language.name). This happens only the first time.",
+                    "macOS 正在下载\(language.name)的语音识别数据，仅第一次需要等待。")
             }
             notice = nil
             audio.onFailure = { [weak self] _ in
-                self?.problem = "マイクかスピーカーの切り替えに失敗しました。会話を一度止めて、始め直してください。"
+                self?.problem = Display.text(
+                    "マイクかスピーカーの切り替えに失敗しました。会話を一度止めて、始め直してください。",
+                    "Could not switch the microphone or the output. End the conversation and start it again.",
+                    "无法切换麦克风或输出设备。请结束对话后重新开始。")
             }
             do {
                 try audio.start(muted: simulated, onInput: simulated ? nil : listener.input)
             } catch {
-                throw OrcaError(message: "マイクとスピーカーを準備できませんでした。ほかの通話アプリを閉じるか、イヤホンをつなぎ直して、もう一度試してください。（\((error as NSError).code)）")
+                throw OrcaError(message: Display.text(
+                    "マイクとスピーカーを準備できませんでした。ほかの通話アプリを閉じるか、イヤホンをつなぎ直して、もう一度試してください。",
+                    "Could not get the microphone and the output ready. Close other calling apps or reconnect your headphones, then try again.",
+                    "无法准备好麦克风和输出设备。请关闭其他通话应用，或重新连接耳机后再试一次。") + " (\((error as NSError).code))")
             }
             let speaker = Speaker(audio: audio, voiceID: voice, language: language)
             speaker.onSpeak = { [weak self] in self?.onEvent?("speak \($0)") }
-            speaker.onError = { [weak self] in self?.problem = "読み上げに失敗しました: \($0.localizedDescription)" }
+            speaker.onError = { [weak self] in self?.problem = Display.text("読み上げに失敗しました: ", "Could not speak: ", "朗读失败：") + $0.localizedDescription }
             self.speaker = speaker
             preparing = Task { await speaker.prepare(language.acknowledgements + language.stillWorking) }
             loop = Task { [weak self] in
