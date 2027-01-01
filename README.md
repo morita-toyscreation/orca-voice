@@ -1,9 +1,13 @@
 # Orca Voice
 
+**日本語** | [English](README.en.md) | [简体中文](README.zh-CN.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-black?logo=apple)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
+
 [Orca](https://github.com/stablyai/orca) で開いている AI エージェントのチャットと、**声で会話する** Mac アプリです。
 話しかけると Orca のチャットに送り、返事を読み上げ、また聞き始めます。日本語・英語・中国語（普通話）に対応しています。
-
-*Talk to the agent chats in Orca by voice, in Japanese, English or Mandarin Chinese. A small, unofficial macOS companion app; Orca itself is not modified.*
 
 <img src="docs/screenshot.png" width="420" alt="Orca Voice の画面。会話の状態、話した内容と返事、マイクと出力、チャット・言語・声の選択が並んでいる">
 
@@ -128,5 +132,28 @@ VOICEVOX が別の場所で動いている場合は、環境変数 `VOICEVOX_URL
 ## ライセンス
 
 [MIT](LICENSE) です。著作権表示と許諾文を残せば、改造も再配布も商用利用も自由です。
+
+### 改変して配るときの書き方
+
+`LICENSE` ファイルを残したまま配ってください。自分の変更分の著作権を書きたいときは、元の行を消さずに、その下へ足します（許諾文は省略せず、全文を残します）。
+
+```text
+MIT License
+
+Copyright (c) 2027 orca-voice contributors
+Copyright (c) 2027 あなたの名前
+
+Permission is hereby granted, free of charge, ...
+```
+
+必須ではありませんが、README に元のプロジェクトを書いておくと親切です。
+
+```markdown
+このアプリは [Orca Voice](https://github.com/morita-toyscreation/orca-voice)（MIT License）を改変したものです。
+```
+
+アプリだけを配るときも、`LICENSE` の内容を同梱するか、アプリ内や配布ページで読めるようにしてください。
+
+### VOICEVOX の音声
 
 VOICEVOX は同梱していません。**合成した音声を公開・配布するときは**、[VOICEVOX の利用規約](https://voicevox.hiroshiba.jp/term/)とキャラクターごとの規約に従い、「VOICEVOX:春日部つむぎ」のようなクレジットを入れてください。
