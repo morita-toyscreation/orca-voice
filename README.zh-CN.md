@@ -9,9 +9,9 @@
 一款 Mac 应用，让你**用语音**与 [Orca](https://github.com/stablyai/orca) 中打开的 AI 智能体聊天。
 它会把你说的话发送到 Orca 的聊天，朗读回复，然后继续聆听。支持日语、英语和中文（普通话）。
 
-[<img src="docs/demo.en.png" width="720" alt="播放演示视频。左边是 Orca 的聊天，右边是 Orca Voice">](docs/demo.en.mp4)
+[<img src="docs/demo.en.png" width="720" alt="播放演示视频。左边是 Orca 的聊天，右边是 Orca Voice">](https://www.toyscreation.jp/orca-voice/demo.en.mp4)
 
-▶ 点击图片打开演示视频（英语，39 秒，有声音）。[日语版](docs/demo.ja.mp4)。
+▶ 点击图片打开演示视频（英语，39 秒，有声音）。[日语版](https://www.toyscreation.jp/orca-voice/demo.ja.mp4)。
 <sub>等待时间已缩短。日语版录制时没有录到应用的声音，因此用相同的语音和文字重新合成。语音：VOICEVOX:春日部つむぎ</sub>
 
 <img src="docs/screenshot.zh-CN.png" width="420" alt="Orca Voice 的窗口：对话状态、你说的话和回复、麦克风和输出设备，以及聊天、语言和声音的选择">
