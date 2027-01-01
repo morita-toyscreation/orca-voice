@@ -56,8 +56,12 @@ struct AppView: View {
             deviceRows
             Divider()
             HStack {
-                Picker(Display.text("チャット", "Chat", "聊天"), selection: Binding(get: { chat }, set: { chat = $0; showInOrca() })) {
-                    if chats.isEmpty { Text(Display.text("Orca でチャットを開いてください", "Open a chat in Orca", "请在 Orca 中打开聊天")).tag("") }
+                Picker(Display.text("チャット", "Chat", "聊天"), selection: Binding(get: { chat }, set: { chat = $0; conversation.clear(); showInOrca() })) {
+                    if chats.isEmpty {
+                        Text(Display.text("Orca でチャットを開いてください", "Open a chat in Orca", "请在 Orca 中打开聊天")).tag("")
+                    } else if chat.isEmpty {
+                        Text(Display.text("チャットを選んでください", "Choose a chat", "请选择聊天")).tag("")
+                    }
                     ForEach(chats) { Text($0.label).tag($0.id) }
                 }
                 Button(Display.text("更新", "Refresh", "刷新"), systemImage: "arrow.clockwise") { Task { await refresh() } }.labelStyle(.iconOnly)
@@ -170,6 +174,10 @@ struct AppView: View {
             chats = []
             listProblem = error.localizedDescription
         }
-        if !chats.contains(where: { $0.id == chat }) { chat = chats.first?.id ?? "" }
+        // Never move on to another chat by itself: what is said next would be sent there.
+        if !chat.isEmpty, !chats.contains(where: { $0.id == chat }) {
+            chat = ""
+            conversation.clear()
+        }
     }
 }

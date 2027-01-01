@@ -50,7 +50,7 @@ final class Conversation {
     func start(session: String, language: Language, voice: String, simulated: Bool = false) async -> (@Sendable (AVAudioPCMBuffer) -> Void)? {
         await stop()
         phase = .starting
-        problem = nil
+        clear()
         self.session = session
         self.language = language
         turns = TurnTaking(language)
@@ -104,6 +104,13 @@ final class Conversation {
             problem = error.localizedDescription
             return nil
         }
+    }
+
+    /// Forgets what the window shows of the last conversation. The chat in Orca keeps it.
+    func clear() {
+        lastSaid = ""
+        reply = ""
+        problem = nil
     }
 
     func stop() async {
